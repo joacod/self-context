@@ -63,7 +63,7 @@ Ordinary explanations, recommendations, and study plans remain in the response.
 A reusable synthesis may be persisted only when it combines substantial evidence,
 exposes a durable gap, or the user explicitly asks to retain it for future use.
 Before writing, SelfContext must check for a duplicate, ownership conflicts,
-contradictions, and freshness. Store it under `vault/derived/` with:
+contradictions, and freshness. Store it under `derived/` with:
 
 ```yaml
 ---

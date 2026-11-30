@@ -46,9 +46,10 @@ python3 scripts/validate_repo.py
 ```
 
 When changing a description, preserve both positive trigger cases and nearby
-non-trigger cases. Use `evals/trigger-evals.json` as the regression corpus, and
-run the broader skill evaluation corpus when the behavior or routing meaning
-changes rather than merely shortening wording.
+non-trigger cases in `evals/trigger-evals.json`. `python3 scripts/validate_repo.py`
+parses that file and does not execute the prompts. Review a behavior or routing
+change against the synthetic cases in the
+[release checklist](DEEP_MAINTENANCE_RELEASE_CHECKLIST.md).
 
 ## Adding a capability
 

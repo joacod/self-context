@@ -56,8 +56,8 @@ preference.
 When a draft uses personal context:
 
 - cite or name the relevant Writing observation and its scope;
-- retrieve Career, Ventures/project, belief, knowledge, and Core context from
-  their owning areas;
+- retrieve `career/`, `ventures/`, `learning/`, `relationships/`, `media/`,
+  and `core/` context from those areas;
 - do not copy those pages into Writing or present a recommendation as a fact;
 - preserve uncertainty and contradictions that affect the draft; and
 - never infer an opinion merely because it sounds compatible with the user's
@@ -79,15 +79,15 @@ Ordinary responses remain ephemeral:
 - a meaningful human revision may be analyzed as future evidence through the
   SelfContext Writing workflow; and
 - a substantial reusable analysis, or a smaller piece of guidance explicitly
-  requested for future reuse, may be stored under `vault/derived/` as a linked
+  requested for future reuse, may be stored under `derived/` as a linked
   `derived_synthesis` page; it remains advice and does not become Writing
   evidence or update the Writing profile automatically.
 
-Before any vault mutation, SelfContext creates the local provisional recovery
-backup. After the mutation and validation, it creates the final backup and
-discards the provisional only after final backup success. A derived page is not a
-source for a new Writing observation and cannot silently change a goal, belief,
-career fact, or preference.
+Before any persisted result in an existing current vault, prepare the semantic
+proposal and invoke the ordinary commit boundary. It stages the proposal,
+validates it, owns the provisional and final backups and rollback, and returns
+one receipt. A derived page is not a source for a new Writing observation and
+cannot silently change a goal, belief, career fact, or preference.
 
 ## Compact Response Shape
 

@@ -118,7 +118,7 @@ mental model, misconception, or competence level.
 
 Ordinary explanations, gap lists, prerequisite suggestions, and study advice
 remain ephemeral. A substantial reusable explanation, or a smaller result the
-user explicitly asks to retain, may be stored under `vault/derived/` only
+user explicitly asks to retain, may be stored under `derived/` only
 through SelfContext's persistence, duplicate, ownership, freshness, metadata,
 link, log, backup, and validation rules. Mark it `derived_synthesis`; it must
 not update a Learning fact, goal, or verification state automatically.
