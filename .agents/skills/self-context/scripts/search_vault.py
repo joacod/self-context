@@ -581,9 +581,23 @@ def _score_record(
             "phrase_fields": [],
         }
 
-    exact_id = allow_exact and indexed.normalized_identifier == query_normalized
-    exact_title = allow_exact and indexed.normalized_title == query_normalized
-    exact_alias = allow_exact and query_normalized in indexed.normalized_aliases
+    exact_id = (
+        allow_exact
+        and bool(query_normalized)
+        and bool(indexed.normalized_identifier)
+        and indexed.normalized_identifier == query_normalized
+    )
+    exact_title = (
+        allow_exact
+        and bool(query_normalized)
+        and bool(indexed.normalized_title)
+        and indexed.normalized_title == query_normalized
+    )
+    exact_alias = (
+        allow_exact
+        and bool(query_normalized)
+        and query_normalized in indexed.normalized_aliases
+    )
     field_token_lists = indexed.field_token_lists
     field_token_sets = indexed.field_token_sets
     field_matches = {
@@ -878,6 +892,41 @@ def search_vault(
             "findings": [str(compatibility.get("message") or "vault is not current")],
             "runtime_compatibility": compatibility,
         }
+    if not normalized_text(query):
+        return {
+            "query": query,
+            "limit": limit,
+            "scope": scopes,
+            "vertical": vertical,
+            "contextual": contextual,
+            "results": [],
+            "findings": ["query is empty"],
+            "runtime_compatibility": compatibility,
+        }
+    if vertical:
+        catalog = _load_vertical_catalog()
+        if catalog is None:
+            vertical_finding = "vertical catalog is unreadable"
+        else:
+            known_verticals = {
+                str(record.get("id"))
+                for record in catalog.get("verticals", [])
+                if isinstance(record, dict)
+            }
+            vertical_finding = (
+                "" if vertical in known_verticals else f"unknown vertical: {vertical}"
+            )
+        if vertical_finding:
+            return {
+                "query": query,
+                "limit": limit,
+                "scope": scopes,
+                "vertical": vertical,
+                "contextual": contextual,
+                "results": [],
+                "findings": [vertical_finding],
+                "runtime_compatibility": compatibility,
+            }
     corpus = _build_search_corpus(
         vault,
         vertical=vertical,

@@ -34,6 +34,7 @@ try:
     from vault_utils import (
         canonical_files,
         catalog_records,
+        ignore_noncanonical,
         infer_enabled_contracts,
         load_vertical_catalog,
         parse_schema,
@@ -59,6 +60,7 @@ except ImportError:  # pragma: no cover - useful when imported as a package
     from .vault_utils import (  # type: ignore
         canonical_files,
         catalog_records,
+        ignore_noncanonical,
         infer_enabled_contracts,
         load_vertical_catalog,
         parse_schema,
@@ -129,20 +131,20 @@ def _compact_name(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", value.casefold())
 
 
+def _area_tokens(value: str) -> set[str]:
+    return {token for token in re.split(r"[^a-z0-9]+", value.casefold()) if token}
+
+
 def _looks_like_vertical_area(name: str, record: Mapping[str, Any]) -> bool:
+    tokens = _area_tokens(name)
+    identifier = str(record.get("id", "")).casefold()
     compact = _compact_name(name)
-    identifier = _compact_name(str(record.get("id", "")))
     display = _compact_name(str(record.get("display_name", "")))
-    if not compact or compact in {identifier, display}:
+    if not tokens or not identifier:
         return False
-    return bool(
-        identifier
-        and (
-            compact.startswith(identifier)
-            or compact.endswith(identifier)
-            or identifier in compact
-        )
-    )
+    if compact == identifier or (display and compact == display):
+        return False
+    return identifier in tokens
 
 
 def _vertical_analysis(
@@ -776,7 +778,7 @@ def _plan_0_1_to_0_2(vault: Path) -> Dict[str, Any]:
     with tempfile.TemporaryDirectory(prefix="selfcontext-migration-") as temporary:
         stage = Path(temporary) / "vault"
         try:
-            shutil.copytree(supplied, stage, symlinks=True)
+            shutil.copytree(supplied, stage, symlinks=True, ignore=ignore_noncanonical)
             _stage_write(stage, "SCHEMA.md", schema_candidate.encode("utf-8"))
 
             records = {
@@ -1171,7 +1173,7 @@ def _chain_plan(
     with tempfile.TemporaryDirectory(prefix="selfcontext-migration-chain-") as temporary:
         stage = Path(temporary) / "vault"
         try:
-            shutil.copytree(vault, stage, symlinks=True)
+            shutil.copytree(vault, stage, symlinks=True, ignore=ignore_noncanonical)
             for edge in path:
                 planner = edge.planner
                 if not callable(planner):

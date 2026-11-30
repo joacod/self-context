@@ -13,6 +13,7 @@ import argparse
 import json
 from itertools import islice
 from pathlib import Path
+from urllib.parse import unquote
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 try:
@@ -336,10 +337,19 @@ def _navigation_record(
     }
 
 
+def _bounded_path(value: Any, limit: int) -> str:
+    if not isinstance(value, str):
+        return ""
+    text = unquote(value)
+    if len(text) <= limit:
+        return text
+    return text[:limit]
+
+
 def _compact_navigation_entry(entry: Mapping[str, Any]) -> Dict[str, Any]:
     return {
         "title": _bounded_text(entry.get("title"), METADATA_LIMIT),
-        "path": _bounded_text(entry.get("path"), PATH_LIMIT),
+        "path": _bounded_path(entry.get("path"), PATH_LIMIT),
         "description": _bounded_text(entry.get("description"), METADATA_LIMIT),
         "status": _bounded_text(entry.get("status"), DATE_LIMIT),
     }

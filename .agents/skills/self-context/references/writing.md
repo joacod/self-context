@@ -323,9 +323,9 @@ user's voice.
 
 ## Cross-Vertical Retrieval
 
-Writing work may retrieve relevant core, career, Ventures, Learning, project,
-belief, or knowledge context. It should link to that context rather than copy
-it into `writing/`. Ventures owns initiative lifecycle and project-specific
+Writing work may retrieve relevant pages in `core/`, `career/`, `ventures/`,
+`learning/`, `relationships/`, and `media/`. It should link to that context
+rather than copy it into `writing/`. Ventures owns initiative lifecycle and project-specific
 state; Career owns the professional view of participation.
 
 - A career achievement remains in `career/`.

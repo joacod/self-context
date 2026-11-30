@@ -26,9 +26,9 @@ Current vertical routing:
   in the vertical procedure. Do not make a vertical's rules part of the core
   schema, and do not assume every available vertical is enabled in every vault
   or that every vertical needs an Advisor Pack.
-- For creating or materially modifying a project skill, use the installed `skill-creator` workflow and place the canonical result under `.agents/skills/`.
+- For creating or materially modifying a project skill, follow [skill maintenance](docs/SELF_CONTEXT_SKILL_MAINTENANCE.md) and place the canonical result under `.agents/skills/`.
 
-Do not invent a competing vault schema or lifecycle ad hoc. Follow the SelfContext skill, the vault's `SCHEMA.md`, and the Deep Maintenance Protocol once they exist. SelfContext is latest-first: the current schema and applied contracts are the only normal runtime target; recognized historical schemas remain upgrade/migration sources, and schema 0.2 records selective vertical contracts and compiled catalogs. Prefer natural-language interaction; commands are optional conveniences, never the canonical interface.
+Do not invent a competing vault schema or lifecycle ad hoc. Follow the SelfContext skill, the vault `SCHEMA.md` when a vault exists, and the [Deep Maintenance Protocol](.agents/skills/self-context/references/deep-maintenance.md). SelfContext is latest-first: the current schema and applied contracts are the only normal runtime target; recognized historical schemas remain upgrade/migration sources, and schema 0.2 records selective vertical contracts and compiled catalogs. Prefer natural-language interaction; commands are optional conveniences, never the canonical interface.
 
 Default context-loading paths must remain bounded as vault history and page count
 grow. Prefer disposable, targeted retrieval over adding always-loaded summaries,
@@ -40,7 +40,7 @@ Normal vault use is **user mode**. Ingest, query, targeted review, ordinary
 lint, career, learning, writing, relationships, media/taste, and ventures/project
 advice operate on the private vault and the user's response only. Deep review is explicitly
 read-only; deep update, vertical adoption, contract updates, and schema
-migration are explicitly authorized project operations. They must not
+migration are explicitly authorized user-mode vault operations. They must not
 modify skills, schemas, architecture, documentation, evals, scripts,
 `.gitignore`, or repository structure as a side effect. Do not create a
 learning log, improvement log, or automatic operations backlog.

@@ -30,6 +30,7 @@ try:
         body_hash,
         canonical_files,
         canonical_markdown_files,
+        contains_wikilink,
         catalog_records,
         durable_page_records,
         infer_enabled_contracts,
@@ -69,6 +70,7 @@ except ImportError:  # pragma: no cover - useful when imported as a package
         body_hash,
         canonical_files,
         canonical_markdown_files,
+        contains_wikilink,
         catalog_records,
         durable_page_records,
         infer_enabled_contracts,
@@ -241,7 +243,7 @@ def _ordinary_findings(
             )
             continue
 
-        if "[[" in text:
+        if contains_wikilink(text):
             findings.append(
                 _finding("error", "links", "canonical Markdown must not contain wikilinks", relative)
             )
@@ -894,7 +896,7 @@ def _deep_findings(
             contents[digest].append(path)
     for name, uses in sorted(names.items()):
         paths = sorted({path for path, _ in uses})
-        if len(uses) > 1:
+        if len(paths) > 1:
             findings.append(_finding("error", "title-alias-collision", f"exact normalized title/alias collision: {name} ({', '.join(paths)})"))
     for digest, paths in sorted(contents.items()):
         if len(paths) > 1:

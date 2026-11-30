@@ -145,8 +145,69 @@ class RepositoryConsistencyTests(unittest.TestCase):
                         self.assertIsInstance(case["prompt"], str)
                         self.assertIsInstance(case["expected_output"], str)
                         self.assertIsInstance(case["expectations"], list)
+                elif path.name == "trigger-evals.json":
+                    self.assertIsInstance(parsed, list)
+                    self.assertTrue(parsed, path)
+                    for case in parsed:
+                        self.assertIsInstance(case, dict, path)
+                        self.assertIsInstance(case["query"], str, path)
+                        self.assertTrue(case["query"].strip(), path)
+                        self.assertIsInstance(case["should_trigger"], bool, path)
                 else:
                     self.assertIsInstance(parsed, list)
+
+    def test_skill_map_matches_the_vertical_catalog(self) -> None:
+        layers = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
+        section = layers.split("## Context Layers", 1)[1].split("\n## ", 1)[0]
+        for record in self.records:
+            area = str(record["vault_area"])
+            procedure = str(record["procedure_path"])
+            self.assertIn(f"`{area}/`", section, record["id"])
+            self.assertIn(procedure, section, record["id"])
+            advisor = record.get("advisor_pack")
+            if advisor is None:
+                continue
+            skill = (
+                ROOT / ".agents/skills" / str(advisor) / "SKILL.md"
+            ).read_text(encoding="utf-8")
+            self.assertIn(f"self-context/{procedure}", skill, advisor)
+
+    def test_agent_instructions_name_real_paths_and_modes(self) -> None:
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertNotIn("skill-creator", agents)
+        self.assertNotIn("once they exist", agents)
+        self.assertNotIn("project operations", agents)
+        self.assertIn("SELF_CONTEXT_SKILL_MAINTENANCE.md", agents)
+        self.assertIn("deep-maintenance.md", agents)
+        self.assertIn("user-mode vault operations", agents)
+
+        offenders = [
+            path.relative_to(ROOT).as_posix()
+            for path in (ROOT / ".agents/skills").rglob("*.md")
+            if "vault/derived/" in path.read_text(encoding="utf-8")
+        ]
+        self.assertEqual(offenders, [])
+
+        writing_paths = (
+            SKILL_ROOT / "references/writing.md",
+            ROOT / ".agents/skills/writing-advisor/references/evidence-and-reasoning.md",
+            ROOT / ".agents/skills/writing-advisor/references/output-and-persistence.md",
+        )
+        for path in writing_paths:
+            text = path.read_text(encoding="utf-8")
+            self.assertNotIn("Ventures/project", text, path.name)
+            self.assertNotIn("belief, or knowledge", text, path.name)
+
+        writing_advisor = ROOT / ".agents/skills/writing-advisor"
+        advisor_text = "\n".join(
+            path.read_text(encoding="utf-8") for path in writing_advisor.rglob("*.md")
+        )
+        self.assertNotIn("backup_vault", advisor_text)
+        self.assertNotIn("provisional recovery backup", advisor_text)
+        self.assertIn(
+            "ordinary commit",
+            (writing_advisor / "references/output-and-persistence.md").read_text(encoding="utf-8"),
+        )
 
     def test_synthetic_example_placeholders_follow_repository_convention(self) -> None:
         paths = sorted(ROOT.glob(".agents/skills/*/evals/*.json"))

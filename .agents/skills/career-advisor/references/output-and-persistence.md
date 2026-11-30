@@ -60,7 +60,7 @@ Before persisting career advice:
 - preserve factual conflicts or missing evidence, while expressing a competing
   recommendation conditionally instead of silently changing a goal.
 
-Create it under a suitable `vault/derived/` subdirectory, such as
+Create it under a suitable `derived/` subdirectory, such as
 `derived/advice/`, using the SelfContext schema:
 
 ```yaml

@@ -136,7 +136,7 @@ request, distinguish evidence, inference, recommendation, and generated text.
 Ordinary brainstorming, drafting, editing, and reader analysis remain
 ephemeral and do not update Writing profile pages. A substantial reusable
 analysis, or a smaller result explicitly requested for future reuse, may be
-stored under `vault/derived/` only through SelfContext's duplicate, ownership,
+stored under `derived/` only through SelfContext's duplicate, ownership,
 freshness, metadata, link, log, backup, and validation rules. Mark it
 `derived_synthesis`; it is not evidence and cannot update the Writing profile,
 goals, beliefs, career facts, or preferences automatically.

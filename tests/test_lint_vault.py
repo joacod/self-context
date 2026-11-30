@@ -571,6 +571,60 @@ class LintVaultTests(unittest.TestCase):
             second = json.loads(self.run_lint(vault, "--deep", "--format", "json").stdout)["snapshot_id"]
             self.assertEqual(first, second)
 
+    def test_fenced_text_can_mention_brackets_and_a_real_wikilink_cannot(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            vault = self.make_vault(Path(temporary))
+            page = vault / "core" / "fenced.md"
+            page.write_text(
+                PAGE.format(slug="fenced", title="Fenced Example", alias="Fenced Alias")
+                + "\n```\n[[ -f example ]]\n```\n",
+                encoding="utf-8",
+            )
+            sys.path.insert(0, str(SCRIPTS))
+            import sync_indexes
+
+            sync_indexes.synchronize(vault, write=True)
+            clean = self.run_lint(vault, "--format", "json")
+            self.assertEqual(clean.returncode, 0, clean.stdout + clean.stderr)
+            self.assertNotIn("wikilinks", clean.stdout)
+            page.write_text(page.read_text(encoding="utf-8") + "See [[linked-note]].\n", encoding="utf-8")
+            dirty = self.run_lint(vault, "--format", "json")
+            self.assertNotEqual(dirty.returncode, 0)
+            self.assertIn("canonical Markdown must not contain wikilinks", dirty.stdout)
+
+    def test_tilde_fence_hides_a_wikilink_and_an_indented_marker_does_not(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            vault = self.make_vault(Path(temporary))
+            page = vault / "core" / "fenced.md"
+            page.write_text(
+                PAGE.format(slug="fenced", title="Fenced Example", alias="Fenced Alias")
+                + "\n~~~\n[[ -f example ]]\n~~~\n",
+                encoding="utf-8",
+            )
+            sys.path.insert(0, str(SCRIPTS))
+            import sync_indexes
+
+            sync_indexes.synchronize(vault, write=True)
+            clean = self.run_lint(vault, "--format", "json")
+            self.assertEqual(clean.returncode, 0, clean.stdout + clean.stderr)
+            self.assertNotIn("wikilinks", clean.stdout)
+            page.write_text(
+                PAGE.format(slug="fenced", title="Fenced Example", alias="Fenced Alias")
+                + "\n````\n[[kept-inside]]\n```\n[[also-inside]]\n````\n",
+                encoding="utf-8",
+            )
+            longer = self.run_lint(vault, "--format", "json")
+            self.assertEqual(longer.returncode, 0, longer.stdout + longer.stderr)
+            self.assertNotIn("wikilinks", longer.stdout)
+            page.write_text(
+                PAGE.format(slug="fenced", title="Fenced Example", alias="Fenced Alias")
+                + "\n    ```\nSee [[linked-note]].\n    ```\n",
+                encoding="utf-8",
+            )
+            dirty = self.run_lint(vault, "--format", "json")
+            self.assertNotEqual(dirty.returncode, 0)
+            self.assertIn("canonical Markdown must not contain wikilinks", dirty.stdout)
+
     def test_repository_catalog_is_valid(self) -> None:
         sys.path.insert(0, str(SCRIPTS))
         import vault_utils

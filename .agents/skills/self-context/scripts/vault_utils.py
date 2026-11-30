@@ -26,7 +26,7 @@ except ImportError:  # pragma: no cover - package-style import fallback
 
 NON_CANONICAL_DIRECTORIES = {".obsidian", "backups", ".DS_Store"}
 SCHEMA_VERSION_PATTERN = re.compile(
-    r"^\s*schema_version:\s*([0-9]+)\.([0-9]+)\s*$", re.MULTILINE
+    r"^\s*schema_version:\s*([0-9]+)\.([0-9]+)\s*(?:#.*)?$", re.MULTILINE
 )
 CONTRACT_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 CONTRACT_VERSION_PATTERN = re.compile(r"^(?:0|[1-9][0-9]*)$")
@@ -399,16 +399,68 @@ def parse_contract_entry(value: str) -> Dict[str, Any]:
     return result
 
 
-def iter_markdown_links(text: str) -> Iterable[str]:
-    in_fence = False
+WIKILINK_PATTERN = re.compile(r"\[\[[^\]\r\n]+\]\]")
+
+
+def _fence_opening(line: str) -> Optional[Tuple[str, int]]:
+    if line.startswith("\t"):
+        return None
+    indent = len(line) - len(line.lstrip(" "))
+    if indent > 3:
+        return None
+    body = line[indent:]
+    if not body or body[0] not in "`~":
+        return None
+    marker = body[0]
+    count = 0
+    for char in body:
+        if char != marker:
+            break
+        count += 1
+    if count < 3:
+        return None
+    rest = body[count:]
+    if marker == "`" and "`" in rest:
+        return None
+    return marker, count
+
+
+def markdown_outside_fences(text: str) -> str:
     visible_lines: List[str] = []
+    marker = ""
+    length = 0
     for line in text.splitlines():
-        if line.strip().startswith("```"):
-            in_fence = not in_fence
+        if not marker:
+            opened = _fence_opening(line)
+            if opened is None:
+                visible_lines.append(line)
+            else:
+                marker, length = opened
             continue
-        if not in_fence:
-            visible_lines.append(line)
-    for match in LINK_PATTERN.finditer("\n".join(visible_lines)):
+        indent = 0 if line.startswith("\t") else len(line) - len(line.lstrip(" "))
+        body = line if line.startswith("\t") or indent > 3 else line[indent:]
+        closing = _fence_opening(line) if indent <= 3 and not line.startswith("\t") else None
+        if (
+            closing is not None
+            and closing[0] == marker
+            and closing[1] >= length
+            and body[closing[1] :].strip() == ""
+        ):
+            marker = ""
+            length = 0
+    return "\n".join(visible_lines)
+
+
+def contains_wikilink(text: str) -> bool:
+    return WIKILINK_PATTERN.search(markdown_outside_fences(text)) is not None
+
+
+def ignore_noncanonical(_directory: str, names: Sequence[str]) -> List[str]:
+    return [name for name in names if name in NON_CANONICAL_DIRECTORIES]
+
+
+def iter_markdown_links(text: str) -> Iterable[str]:
+    for match in LINK_PATTERN.finditer(markdown_outside_fences(text)):
         destination = match.group(1).strip()
         if not destination:
             continue

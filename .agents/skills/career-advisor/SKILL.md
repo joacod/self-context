@@ -63,9 +63,9 @@ Career owns professional history and evidence: roles, project participation,
 skills demonstrated in context, achievements, leadership and mentoring
 examples, public work, and explicitly stated professional goals. Cross-domain
 values, communication patterns, learning states, relationship continuity,
-initiative lifecycle, and Advisor recommendations remain with their owners.
-Link to relevant Writing, Learning, Relationships, Ventures, or `core/` pages
-instead of copying their claims into Career.
+media reactions, initiative lifecycle, and Advisor recommendations remain with
+their owners. Link to relevant Writing, Learning, Relationships, Media,
+Ventures, or `core/` pages instead of copying their claims into Career.
 
 ## Evidence interpretation
 
@@ -124,7 +124,7 @@ when the vault does not support a confident conclusion.
 
 Advice and professional drafts do not update factual Career pages automatically.
 A substantial reusable analysis, or a smaller result explicitly requested for
-future reuse, may be stored under `vault/derived/` only through SelfContext's
+future reuse, may be stored under `derived/` only through SelfContext's
 duplicate, ownership, contradiction, freshness, metadata, link, log, backup,
 and validation rules. Mark it `derived_synthesis`, link its evidence, and never
 let it update a goal or fact.

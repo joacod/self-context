@@ -110,11 +110,12 @@ and state history. Preserve earlier periods and distinguish a mode change from
 actual learning when the evidence permits both interpretations. A later source
 is not automatically more reliable or more complete.
 
-Career owns professional relevance and outcomes; Ventures owns initiative
-lifecycle and project decisions; Writing owns authored communication patterns
-and the source record for an article. They can support a Learning claim through
-links, but they are not duplicated into `learning/` and cannot be used to infer
-understanding beyond what they show.
+Career owns professional relevance and outcomes. Ventures owns initiative
+lifecycle and project decisions. Writing owns authored communication patterns
+and the source record for an article. Media / Taste owns reactions to works,
+and Relationships owns shared history. Those pages can support a Learning claim
+through links. They are not copied into `learning/`, and they cannot be used to
+infer understanding beyond what they show.
 
 When evidence is insufficient, answer the supported portion, name the missing
 piece, and ask at most one bounded follow-up. Do not compensate with generic

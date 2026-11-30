@@ -12,8 +12,8 @@ objective:
 - mode, language, audience, and dated scope;
 - explicit user preferences or corrections;
 - meaningful human revisions of assisted drafts;
-- relevant Core, Career, Ventures/project, belief, or knowledge pages owned
-  elsewhere;
+- relevant pages in `core/`, `career/`, `ventures/`, `learning/`,
+  `relationships/`, and `media/`;
 - unresolved contradictions and review items; and
 - derived analyses only as labeled recommendations, never as independent
   evidence.
