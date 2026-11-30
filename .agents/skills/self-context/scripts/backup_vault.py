@@ -156,9 +156,9 @@ def _archive_entries(vault: Path) -> List[Tuple[Path, str]]:
     entries: List[Tuple[Path, str]] = []
     for path in _walk_entries(vault):
         relative = path.relative_to(vault)
-        # Viewer state and copied legacy backup state are noncanonical.  Skip
-        # them, but never skip a linked entry in canonical content.
-        if relative.parts and relative.parts[0] in {BACKUP_DIR_NAME, ".obsidian", ".DS_Store"}:
+        # Viewer state and copied backup trees are noncanonical at any depth.
+        # A symlink in canonical content is still rejected below.
+        if any(part in {BACKUP_DIR_NAME, ".obsidian", ".DS_Store"} for part in relative.parts):
             continue
         if path.is_symlink():
             raise BackupError(f"symlink is not allowed inside vault: {path}")
@@ -249,8 +249,9 @@ def create_backup(
         raise BackupError(f"could not create vault backup: {destination}") from error
 
     try:
-        backups = _managed_backups(backup_dir)
-        removed = backups[:-RETENTION_LIMIT]
+        backups = [path for path in _managed_backups(backup_dir) if path != destination]
+        overflow = len(backups) - (RETENTION_LIMIT - 1)
+        removed = backups[:overflow] if overflow > 0 else []
         for old_backup in removed:
             old_backup.unlink()
     except OSError as error:

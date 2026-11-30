@@ -380,6 +380,30 @@ class PrepareContextTests(unittest.TestCase):
                 any(item.get("state") == "scope-required" for item in packet["findings"])
             )
 
+    def test_managed_navigation_paths_are_decoded(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            vault = build_synthetic_vault(Path(temporary))
+            write_page(vault, "core/space file.md", title="Space File")
+            write_page(vault, "core/space  file.md", title="Double Space")
+            import sync_indexes
+
+            sync_indexes.synchronize(vault, write=True)
+            packet = prepare_context.prepare_context(
+                vault,
+                ["core"],
+                navigation_paths=["core/index.md"],
+                navigation_limit=50,
+            )
+            paths = [
+                entry["path"]
+                for item in packet["navigation"]
+                for entry in item["managed_entries"]
+            ]
+            self.assertIn("space file.md", paths)
+            self.assertIn("space  file.md", paths)
+            self.assertNotIn("space%20file.md", paths)
+            self.assertTrue((vault / "core" / "space  file.md").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

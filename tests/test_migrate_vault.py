@@ -297,6 +297,62 @@ class MigrateVaultTests(unittest.TestCase):
             self.assertEqual(before, self.file_bytes(vault))
             self.assertEqual(self.backup_files(root), [])
 
+    def test_directory_name_containing_a_vertical_id_stays_custom(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            vault = self.make_legacy(root, custom_area="immediate")
+            (vault / "immediate" / "note.md").write_text("synthetic\n", encoding="utf-8")
+            for name in ("handwriting", "multimedia"):
+                (vault / name).mkdir()
+                (vault / name / "note.md").write_text("synthetic\n", encoding="utf-8")
+
+            result = self.run_migration(vault, "--write")
+
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            report = json.loads(result.stdout)
+            self.assertEqual(report["status"], "success")
+            contracts = report["enabled_vertical_contracts"]
+            self.assertNotIn("media@1", contracts)
+            self.assertNotIn("writing@1", contracts)
+            preserved = report["custom_areas_preserved"]
+            self.assertIn("immediate", preserved)
+            self.assertIn("handwriting", preserved)
+            self.assertIn("multimedia", preserved)
+
+    def test_reordered_vertical_name_stays_ambiguous(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            vault = self.make_legacy(root, custom_area="taste-media")
+            (vault / "career-career").mkdir()
+            result = self.run_migration(vault, "--check")
+            self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+            report = json.loads(result.stdout)
+            self.assertEqual(report["status"], "blocked")
+            ambiguous = {
+                item["path"]
+                for item in report["findings"]
+                if item["classification"] == "migration-ambiguity"
+            }
+            self.assertIn("taste-media/", ambiguous)
+            self.assertIn("career-career/", ambiguous)
+
+    def test_unreadable_obsidian_file_does_not_block_migration(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            vault = self.make_legacy(root)
+            blocked = vault / ".obsidian" / "workspace.json"
+            blocked.parent.mkdir()
+            blocked.write_text("{}\n", encoding="utf-8")
+            blocked.chmod(0)
+            try:
+                result = self.run_migration(vault, "--write")
+            finally:
+                blocked.chmod(0o600)
+
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(json.loads(result.stdout)["status"], "success")
+            self.assertTrue(blocked.is_file())
+
     def test_source_snapshot_drift_stops_before_backup(self) -> None:
         module = self.migration_module()
         with tempfile.TemporaryDirectory() as temporary:

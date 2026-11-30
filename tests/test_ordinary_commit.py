@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime as date
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -127,6 +128,46 @@ class OrdinaryCommitTests(unittest.TestCase):
             self.assertTrue(result["provisional_discarded"])
             self.assertTrue(Path(result["final_backup"]).is_file())
             self.assertEqual(len(backup_paths(project)), 1)
+
+    def test_unreadable_obsidian_file_does_not_block_commit(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            project = Path(temporary)
+            vault = build_synthetic_vault(project)
+            blocked = vault / ".obsidian" / "workspace.json"
+            blocked.parent.mkdir()
+            blocked.write_text("{}\n", encoding="utf-8")
+            blocked.chmod(0)
+            try:
+                result = ordinary_commit.commit_mutation(
+                    vault,
+                    self.proposal(vault, writes={"career/ordinary-page.md": PAGE}),
+                )
+            finally:
+                os.chmod(blocked, 0o600)
+
+            self.assertEqual(result["state"], "committed", result)
+            self.assertTrue((vault / "career/ordinary-page.md").is_file())
+            self.assertTrue(blocked.is_file())
+
+    def test_unreadable_nested_obsidian_file_does_not_block_commit(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            project = Path(temporary)
+            vault = build_synthetic_vault(project)
+            blocked = vault / "career" / ".obsidian" / "workspace.json"
+            blocked.parent.mkdir()
+            blocked.write_text("{}\n", encoding="utf-8")
+            blocked.chmod(0)
+            try:
+                result = ordinary_commit.commit_mutation(
+                    vault,
+                    self.proposal(vault, writes={"career/ordinary-page.md": PAGE}),
+                )
+            finally:
+                os.chmod(blocked, 0o600)
+
+            self.assertEqual(result["state"], "committed", result)
+            self.assertTrue((vault / "career/ordinary-page.md").is_file())
+            self.assertTrue(blocked.is_file())
 
     def test_update_page_is_committed_and_logged(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

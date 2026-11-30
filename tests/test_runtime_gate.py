@@ -165,6 +165,24 @@ class RuntimeGateTests(unittest.TestCase):
                 "older-supported-schema",
             )
 
+    def test_trailing_comment_on_schema_version_stays_current(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            vault = build_synthetic_vault(Path(temporary), schema_version="0.2")
+            schema = vault / "SCHEMA.md"
+            schema.write_text(
+                schema.read_text(encoding="utf-8").replace(
+                    "schema_version: 0.2", "schema_version: 0.2 # current", 1
+                ),
+                encoding="utf-8",
+            )
+
+            compatibility = vault_utils.runtime_compatibility(vault)
+            self.assertEqual(compatibility["state"], "current")
+            self.assertTrue(compatibility["ok"])
+            search = search_vault.search_vault(vault, "Harbor Launch")
+            self.assertEqual(search["findings"], [])
+            self.assertEqual(search["results"][0]["path"], "career/harbor-launch.md")
+
 
 if __name__ == "__main__":
     unittest.main()

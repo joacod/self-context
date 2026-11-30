@@ -132,6 +132,18 @@ class DeepLintTests(unittest.TestCase):
             self.assertTrue(any(item["classification"] == "title-alias-collision" for item in report["findings"]))
             self.assertTrue(any(item["classification"] == "supersession" for item in report["findings"]))
 
+    def test_alias_matching_the_same_page_title_is_not_a_collision(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            vault = self.base_vault(Path(temporary))
+            (vault / "core" / "one.md").write_text(
+                page(title="Same Name", extra="aliases:\n  - Same Name\n"),
+                encoding="utf-8",
+            )
+            _, report = self.run_deep_lint(vault)
+            self.assertFalse(
+                any(item["classification"] == "title-alias-collision" for item in report["findings"])
+            )
+
     def test_type_assertion_and_path_compatibility(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             vault = self.base_vault(Path(temporary))

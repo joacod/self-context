@@ -998,7 +998,9 @@ def commit_mutation(vault: Path, proposal: Mapping[str, Any]) -> Dict[str, Any]:
     try:
         temporary_directory = tempfile.TemporaryDirectory(prefix="selfcontext-ordinary-")
         stage = Path(temporary_directory.name) / "vault"
-        shutil.copytree(supplied, stage, symlinks=True)
+        shutil.copytree(
+            supplied, stage, symlinks=True, ignore=vault_utils.ignore_noncanonical
+        )
 
         for label, content in validated["writes"].items():
             _apply_stage_write(stage, label, content)

@@ -1,3 +1,4 @@
+import datetime as dt
 import importlib.util
 import os
 import stat
@@ -119,6 +120,27 @@ class BackupVaultTests(unittest.TestCase):
             self.assertTrue((backup_dir / "vault-20000102T000000Z.zip").exists())
             self.assertTrue((backup_dir / "vault-20000110T000000Z.zip").exists())
             self.assertTrue(unrelated_file.is_file())
+
+    def test_retention_keeps_a_new_archive_that_sorts_before_existing_names(self) -> None:
+        module = self.backup_module()
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            vault = root / "vault"
+            vault.mkdir()
+            (vault / "page.md").write_text("synthetic\n", encoding="utf-8")
+            backup_dir = root / "backups"
+            backup_dir.mkdir()
+            for timestamp in (f"209901{day:02d}T000000Z" for day in range(1, 11)):
+                (backup_dir / f"vault-{timestamp}.zip").write_bytes(b"future")
+
+            destination, removed = module.create_backup(
+                vault, now=dt.datetime(2026, 1, 1, tzinfo=dt.timezone.utc)
+            )
+
+            self.assertTrue(destination.is_file())
+            self.assertEqual(destination.name, "vault-20260101T000000Z.zip")
+            self.assertNotIn(destination, removed)
+            self.assertEqual(len(list(backup_dir.glob("vault-*.zip"))), 10)
 
     def test_retention_failure_removes_new_archive(self) -> None:
         module = self.backup_module()

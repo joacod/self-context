@@ -755,6 +755,24 @@ class SearchVaultTests(unittest.TestCase):
         self.assertIn("--exclude-superseded", result.stdout)
         self.assertIn("Deprecated compatibility option", result.stdout)
 
+    def test_blank_query_does_not_match_pages_without_ids(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            vault = self.make_vault(Path(temporary))
+            result = self.run_search(vault, "   ", "--scope", "core")
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            report = json.loads(result.stdout)
+            self.assertEqual(report["results"], [])
+            self.assertEqual(report["findings"], ["query is empty"])
+
+    def test_unknown_vertical_is_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            vault = self.make_vault(Path(temporary))
+            result = self.run_search(vault, "synthetic", "--vertical", "not-a-vertical")
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            report = json.loads(result.stdout)
+            self.assertEqual(report["results"], [])
+            self.assertEqual(report["findings"], ["unknown vertical: not-a-vertical"])
+
 
 if __name__ == "__main__":
     unittest.main()
